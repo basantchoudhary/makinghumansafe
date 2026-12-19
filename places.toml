@@ -16,7 +16,8 @@ alert_keywords = ["goa"]                       # NDMA SACHET alerts mentioning t
 news_queries = ['"goa" taxi tourists', '"goa" drowned beach', '"goa" tourists cheated', '"calangute"', '"baga"']
 # Local publisher RSS feeds (latest items only, so fetch often and keep history). Headlines + links only.
 news_feeds = [["Times of India, Goa", "https://timesofindia.indiatimes.com/rssfeeds/3012535.cms"],
-              ["Herald Goa", "https://www.heraldgoa.in/rss"]]
+              ["Herald Goa", "https://www.heraldgoa.in/rss"],
+              ["Navhind Times", "https://www.navhindtimes.in/feed/"]]
 spots = ["Calangute Beach", "Baga Beach", "Anjuna Beach", "Palolem Beach, Goa", "Colva Beach", "Arambol Beach", "Dudhsagar Falls", "Manohar International Airport", "Goa International Airport"]
 
 # ---- Tier 1c places (13 Nov 2026). Dudhsagar stays inside Goa (it is a Goa spot). ----
@@ -33,7 +34,9 @@ wikivoyage_page = "Delhi"
 wikivoyage_sections = ["Stay safe", "By taxi", "By auto rickshaw", "By cycle rickshaw"]
 alert_keywords = ["delhi"]
 news_queries = ['"delhi" tourist robbed', '"delhi" tourist cheated', '"paharganj" tourist', '"delhi" foreign tourist harassed']
-news_feeds = [["Times of India, Delhi", "https://timesofindia.indiatimes.com/rssfeeds/-2128839596.cms"]]
+news_feeds = [["Times of India, Delhi", "https://timesofindia.indiatimes.com/rssfeeds/-2128839596.cms"],
+              ["Hindustan Times, Delhi", "https://www.hindustantimes.com/feeds/rss/cities/delhi-news/rssfeed.xml"],
+              ["Indian Express, Delhi", "https://indianexpress.com/section/cities/delhi/feed/"]]
 news_require = ["tourist", "foreigner", "foreign national", "paharganj", "connaught", "chandni chowk", "india gate", "red fort", "qutub", "airport", "railway station", "auto", "cab", "taxi", "metro"]
 spots = ["India Gate", "Red Fort", "Qutub Minar", "Chandni Chowk", "Connaught Place", "Paharganj", "New Delhi Railway Station", "Indira Gandhi International Airport", "Hauz Khas Village", "Humayun's Tomb"]
 
@@ -302,7 +305,9 @@ wikivoyage_page = "Bangalore"
 wikivoyage_sections = ["Stay safe", "Get around", "By auto rickshaw"]
 alert_keywords = ["bengaluru", "bangalore"]
 news_queries = ['"bengaluru" accident killed', '"bengaluru" pothole', '"nice road" accident']
-news_feeds = [["The Hindu, Bengaluru", "https://www.thehindu.com/news/cities/bangalore/feeder/default.rss"], ["Times of India, Bengaluru", "https://timesofindia.indiatimes.com/rssfeeds/-2128833038.cms"]]
+news_feeds = [["The Hindu, Bengaluru", "https://www.thehindu.com/news/cities/bangalore/feeder/default.rss"], ["Times of India, Bengaluru", "https://timesofindia.indiatimes.com/rssfeeds/-2128833038.cms"],
+              ["Hindustan Times, Bengaluru", "https://www.hindustantimes.com/feeds/rss/cities/bengaluru-news/rssfeed.xml"],
+              ["Indian Express, Bengaluru", "https://indianexpress.com/section/cities/bangalore/feed/"]]
 news_require = ["accident", "crash", "pothole", "killed", "died", "collided", "rammed", "run over", "skid", "toppled", "hit-and-run"]
 spots = ["Kempegowda International Airport", "Silk Board Junction", "Hebbal Flyover", "Electronic City", "Majestic Bus Station"]
 spot_coords = { "Kempegowda International Airport" = [13.19864, 77.70683, "OpenStreetMap (airport)"], "Silk Board Junction" = [12.91725, 77.62297, "OpenStreetMap (junction)"], "Hebbal Flyover" = [13.0358, 77.5971, "OpenStreetMap (flyover)"], "Electronic City" = [12.8568, 77.66324, "OpenStreetMap"], "Majestic Bus Station" = [12.97735, 77.57204, "OpenStreetMap (Kempegowda Bus Station)"] }
@@ -323,7 +328,9 @@ wikivoyage_page = "Mumbai"
 wikivoyage_sections = ["Stay safe", "Get around"]
 alert_keywords = ["mumbai"]
 news_queries = ['"mumbai" accident killed']
-news_feeds = [["Times of India, Mumbai", "https://timesofindia.indiatimes.com/rssfeeds/-2128838597.cms"]]
+news_feeds = [["Times of India, Mumbai", "https://timesofindia.indiatimes.com/rssfeeds/-2128838597.cms"],
+              ["Hindustan Times, Mumbai", "https://www.hindustantimes.com/feeds/rss/cities/mumbai-news/rssfeed.xml"],
+              ["Indian Express, Mumbai", "https://indianexpress.com/section/cities/mumbai/feed/"]]
 news_require = ["accident", "crash", "pothole", "killed", "died", "collided", "rammed", "run over", "skid", "hit-and-run"]
 spots = ["Chhatrapati Shivaji Maharaj Terminus", "Bandra-Worli Sea Link", "Andheri", "Ghatkopar"]
 spot_coords = { "Chhatrapati Shivaji Maharaj Terminus" = [18.94, 72.8355, "OpenStreetMap (CSMT)"], "Bandra-Worli Sea Link" = [19.0369, 72.8178, "OpenStreetMap"], "Andheri" = [19.1197, 72.8468, "OpenStreetMap"], "Ghatkopar" = [19.0856, 72.9081, "OpenStreetMap"] }

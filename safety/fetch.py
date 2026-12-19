@@ -219,17 +219,156 @@ def add_articles(place, new, log):
     return added
 
 
-# A feed item is kept only if it contains one of these word stems (a place can override with news_keywords).
-DEFAULT_KEYWORDS = ["drown", "tourist", "taxi", "cab", "auto", "scam", "cheat", "fleec", "overcharg", "tout", "molest",
-                    "harass", "rape", "assault", "theft", "stolen", "robb", "snatch", "accident", "crash", "killed",
-                    "died", "dead", "injur", "rescue", "lifeguard", "beach", "waterfall", "ghat", "boat", "rafting",
-                    "paraglid", "trek", "coracle", "stampede", "landslide", "flood", "fire", "drug", "fraud", "attack"]
+# Topics a local-news item can belong to. An item is kept if it matches any topic (a place can override with news_keywords).
+TOPICS = {
+    "scam": ["scam", "cheat", "fleec", "overcharg", "tout", "fraud", "con man", "conman", "fake", "duped", "swindl", "extort",
+             "honey trap", "digital arrest", "cyber crime", "cybercrime", "phishing", "ponzi", "fare dispute", "meter"],
+    "financial": ["financial crime", "money laundering", "hawala", "mule account", "ponzi", "pyramid scheme", "chit fund", "investment fraud",
+                  "stock market fraud", "trading app", "crypto", "upi fraud", "upi scam", "otp", "sim swap", "kyc", "digital arrest",
+                  "call centre", "call center", "tech support scam", "cyber fraud", "online fraud", "bank fraud", "loan fraud", "cheque",
+                  "forgery", "embezzl", "insider trading", "ed raid", "enforcement directorate", "sebi", "cbi", "cheating case",
+                  "cheated of rs", "duped of rs", "lakh fraud", "crore fraud", "scamster", "fraudster", "cyber criminal", "cybercriminal",
+                  "sextortion", "task scam", "work-from-home scam", "fake job", "job racket", "visa fraud", "immigration fraud",
+                  "matrimonial fraud", "romance scam", "lottery", "gift scam", "courier scam", "parcel scam", "customs scam"],
+    "cyber": ["cyber crime", "cybercrime", "cyber attack", "cyber police", "cyber cell", "hacked", "hacking", "data breach", "data leak",
+              "ransomware", "malware", "phishing", "identity theft", "account hacked", "social media hack", "fake profile", "deepfake",
+              "morphed", "online harassment", "cyberstalk", "cyber stalk", "cyberbully", "spyware", "apk", "qr code scam", "1930"],
+    "blackmail": ["blackmail", "extort", "sextortion", "honey trap", "honeytrap", "threatened to leak", "leak photos", "leaked video",
+                  "obscene video", "video call", "nude", "morphed photo", "ransom", "threatening to"],
+    "digital_arrest": ["digital arrest", "digitally arrested", "virtual arrest", "online arrest", "skype arrest", "fake cbi", "fake ed officer",
+                       "fake police officer", "fake customs officer", "fake narcotics", "narcotics bureau", "parcel with drugs", "drugs found in parcel",
+                       "money laundering case threat", "supreme court hearing fake", "fake court", "fake arrest warrant", "video call arrest"],
+    "medicine": ["fake medicine", "spurious drug", "counterfeit drug", "substandard drug", "not of standard quality", "nsq", "drug recall",
+                 "banned drug", "cough syrup", "adulterated", "expired medicine", "wrong medicine", "wrong dose", "overdose", "medication error",
+                 "prescription", "pharmacy", "chemist", "pharmacist", "cdsco", "drug controller", "drugs controller", "antibiotic", "painkiller",
+                 "side effect", "adverse reaction", "allergic reaction", "vaccine", "injection", "contaminated", "medical negligence",
+                 "doctor negligence", "fake doctor", "quack", "unqualified doctor", "wrongly administered", "sleeping pill", "tramadol",
+                 "ozempic", "weight-loss drug", "steroid", "supplement", "ayurvedic medicine", "herbal", "online pharmacy", "medicine scam",
+                 "child died after", "died after taking", "poisoned after", "syrup", "tablet", "drip"],
+    "medical_error": ["medical negligence", "medical error", "medical mistake", "surgical error", "botched surgery", "botched operation",
+                      "wrong surgery", "wrong site", "wrong limb", "wrong organ", "wrong kidney", "wrong eye", "wrong leg", "wrong patient",
+                      "wrong blood", "wrong injection", "wrong dose", "wrong medicine", "wrong diagnosis", "misdiagnos", "delayed diagnosis",
+                      "surgical tool left", "scissors left", "gauze left", "cotton left", "instrument left", "left inside the body",
+                      "died during surgery", "died on the operation table", "died during operation", "died during delivery",
+                      "died after surgery", "died after operation", "died after delivery", "after cataract", "cataract surgery",
+                      "eye operation", "sterilisation camp", "sterilization camp", "c-section", "caesarean", "caesarian", "anaesthesia",
+                      "anesthesia", "oxygen supply", "oxygen shortage", "icu fire", "hospital fire", "ventilator", "blood transfusion",
+                      "hiv infected blood", "infected blood", "dialysis", "hospital negligence", "doctor absent", "doctor negligence",
+                      "nurse negligence", "unqualified doctor", "fake doctor", "bogus doctor", "quack", "medical board",
+                      "consumer commission", "compensation for negligence", "baby swapped", "wrong baby",
+                      "operation theatre", "operation theater"],
+    "heart": ["heart attack", "cardiac arrest", "heart failure", "cardiac", "sudden death", "dies of heart", "died of heart", "collapsed and died",
+              "collapsed while", "dies while dancing", "dies while playing", "dies in gym", "dies at gym",
+              "died in gym", "chest pain", "stent", "angioplasty", "bypass surgery", "cpr", "defibrillator", "aed ",
+              "stroke", "brain haemorrhage", "brain hemorrhage", "cardiologist", "young heart", "heart disease", "myocardial",
+              "silent attack", "post-covid", "covid vaccine death", "sudden cardiac"],
+    "mobile": ["phone exploded", "phone explodes", "phone blast", "mobile blast", "mobile exploded", "mobile phone blast", "battery blast",
+               "battery exploded", "phone caught fire", "mobile caught fire", "power bank", "powerbank", "phone charger", "charger blast", "while charging", "on charge",
+               "while using phone", "using mobile", "mobile phone while", "talking on phone", "talking on mobile", "mobile while driving",
+               "phone while driving", "texting while", "selfie", "while making a reel", "making reels", "reel shoot", "while filming", "while shooting a video", "earphones", "headphones",
+               "mobile tower", "phone addiction", "mobile addiction", "gaming addiction", "blue whale", "phone snatch", "mobile snatch"],
+    "electric": ["electrocut", "electric shock", "shock", "live wire", "high-tension", "high tension", "power line", "overhead line",
+                 "transformer", "electric pole", "electric current", "current leak", "short circuit", "short-circuit", "power cable",
+                 "snapped wire", "fallen wire", "dangling wire", "substation", "discom", "bescom", "mseb", "kseb", "electricity department",
+                 "electricity board", "lineman", "lightning", "ev battery", "e-bike battery", "e-scooter battery", "battery fire", "geyser",
+                 "water heater", "inverter", "earthing", "meter box", "open manhole electric", "metro line electric", "third rail"],
+    "food": ["food poisoning", "food poison", "fssai", "food safety", "food inspector", "adulterat", "spurious food", "fake paneer",
+             "synthetic milk", "adulterated milk", "adulterated oil", "stale food", "expired food", "rotten", "unhygienic", "hygiene rating",
+             "contaminated food", "contaminated water", "mid-day meal", "midday meal", "hostel mess", "mess food", 
+             "street food", "prasad poison", "prasad food poison", "shawarma poison", "mayonnaise ban", "kitchen sealed", "licence suspended", "restaurant sealed", "sealed eatery", "fell ill after eating",
+             "ill after eating", "fell sick after", "hospitalised after eating", "hospitalized after eating", "died after eating",
+             
+             "pesticide residue", "formalin", "carbide", "ripened", "calcium carbide", "fake honey", "fake spices", "fake salt", "plastic rice",
+             "cooking oil reused", "tainted", "botulism", "salmonella", "e. coli", "cholera", "typhoid", "diarrhoea", "diarrhea", "hepatitis a",
+             "water-borne", "waterborne", "dirty water", "sewage in water", "tanker water"],
+    "drink_drive": ["drink and drive", "drink-and-drive", "drunk driving", "drunken driving", "drunk driver", "drink driving", "drink-driving",
+                    "drunk and drive", "driving under influence", "under the influence", "dui", "breath analyser", "breathalyser", "breathalyzer",
+                    "alcometer", "blood alcohol", "bac ", "drunk motorist", "drunk biker", "drunk car", "drunk autorickshaw", "drunk cab",
+                    "drunk bus driver", "drunk truck", "tipsy", "inebriated", "liquor and driving", "mv act 185", "section 185", "licence suspended",
+                    "license suspended", "driving licence cancelled", "new year drive", "drunk tourist", "drunk rider"],
+    "road_rage": ["road rage", "roadrage", "fight over parking", "brawl on road", "abused driver", "thrashed driver", "thrashed biker",
+                  "heated argument", "heated exchange", "dispute over overtaking", "overtaking", "honking", "blocked the road", "assaulted motorist",
+                  "motorist attacked", "driver attacked", "biker attacked", "mowed down after", "argument over", "slapped driver", "dragged driver",
+                  "pulled out of car", "hit with rod", "road fight", "scuffle on road", "dashcam"],
+    "road": ["accident", "crash", "collision", "hit-and-run", "hit and run", "pothole", "black spot", "blackspot", "helmet",
+             "seatbelt", "seat belt", "overspeed", "over-speed", "drunk driving", "drink-driving", "drunken driving", "road safety",
+             "road death", "highway", "expressway", "flyover", "pedestrian", "zebra crossing", "speeding", "rash driving", "challan",
+             "traffic police", "run over", "ran over", "overturned", "skid", "killed on", "died on the spot"],
+    "vehicle": ["car ", "cars ", "bike", "motorcycle", "two-wheeler", "scooter", "scooty", "biker", "rider", "truck", "lorry", "bus ",
+                "tempo", "suv", "autorickshaw", "auto-rickshaw", "taxi", "cab ", "cab driver", "e-rickshaw", "tractor", "tanker"],
+    "fire": ["fire", "blaze", "burnt", "burned", "charred", "gutted", "short circuit", "short-circuit", "cylinder blast", "explosion",
+             "firecracker", "fire tender", "fire brigade", "fire service", "arson", "bus fire", "car fire"],
+    "water": ["drown", "lifeguard", "beach", "waterfall", "ghat", "boat", "rafting", "paraglid", "trek", "coracle", "swept away",
+              "capsiz", "rip current", "high wave", "ferry", "speedboat", "jet ski", "parasail", "banana boat", "sea swell", "kadalkshobham",
+              "washed away", "river", "dam ", "canal", "lake", "pond", "well ", "reservoir", "quarry", "bathing", "swimming", "dip ", "pool"],
+    "teen": ["teen", "student", "schoolboy", "schoolgirl", "minor", "juvenile", "adolescent", "college", "class 10", "class 12", "youngster",
+             "sextortion", "online gaming", "free fire", "bgmi", "betting app", "loan app", "instagram", "snapchat", "deepfake", "morphed",
+             "part-time job", "task scam", "gaming scam", "cyberbully", "grooming", "blackmail"],
+    "people": ["tourist", "molest", "harass", "rape", "assault", "theft", "stolen", "robb", "snatch", "drug", "attack", "stampede",
+               "landslide", "flood", "rescue", "injur", "died", "dead", "killed"],
+}
+# How the scam reaches the victim. A channel word alone is not a story, so a channel counts only with a scam word.
+CHANNELS = {
+    "email": ["gmail", "email scam", "e-mail", "phishing mail", "phishing email", "fake email", "spoofed email", "mail from"],
+    "whatsapp": ["whatsapp", "telegram", "whatsapp group", "wa.me"],
+    "sms": ["sms", "text message", "smishing", "fake link", "link sent", "clicked a link", "click on the link"],
+    "otp": ["otp", "one-time password", "one time password", "pin shared", "cvv", "share the code", "verification code"],
+    "bank": ["bank account", "bank fraud", "net banking", "internet banking", "debit card", "credit card", "card cloning", "atm",
+             "upi", "phonepe", "paytm", "google pay", "gpay", "kyc update", "account blocked", "account frozen", "emi", "loan"],
+    "call": ["phone call", "called", "caller", "calls ", "phone call", "bank officer", "posing as officer", "posing as", "pretending to be", "impersonat", "fake officer", "fake police", "fake cbi",
+             "fake customs", "trai", "video call", "vishing", "call centre", "call center", "cold call", "customer care"],
+}
+SCAM_WORDS = TOPICS["scam"] + TOPICS["financial"] + ["lost rs", "loses rs", "lost ₹", "swindled", "siphon", "withdrawn", "debited"]
+DEFAULT_KEYWORDS = sorted({k for ks in TOPICS.values() for k in ks} | {k for ks in CHANNELS.values() for k in ks if len(k) > 4})
+# Road items must be about vehicles/roads; a bare "car " or "rider" alone is not a safety story.
+VEHICLE_NEEDS_HARM = ["accident", "crash", "collid", "killed", "died", "dead", "injur", "fire", "burnt", "hit", "run over", "ran over",
+                      "overturn", "scam", "cheat", "fraud", "overcharg", "fleec", "dies", "death", "burn", "gutted", "blaze"]
+
+
+def topics_of(text, keywords=None):
+    """Which topics an item belongs to. 'vehicle' counts only together with a harm word."""
+    t = text.lower()
+    out = []
+    for name, ks in TOPICS.items():
+        if keywords is not None:
+            ks = [k for k in ks if k in keywords]
+        if name == "teen":
+            continue  # handled below: only counts together with a scam topic
+        if any(k in t for k in ks):
+            if name == "vehicle" and not any(h in t for h in VEHICLE_NEEDS_HARM):
+                continue
+            out.append(name)
+    chans = ["channel_" + n for n, ks in CHANNELS.items() if any(k in t for k in ks)]
+    if chans and (any(k in t for k in SCAM_WORDS) or "scam" in out or "cyber" in out):
+        out += chans
+        if "scam" not in out:
+            out.append("scam")
+    if "medical_error" in out and "medicine" not in out and any(k in t for k in ("wrong dose", "wrong medicine", "wrong injection", "overdose")):
+        out.append("medicine")
+    if "medicine" in out and "scam" not in out and any(k in t for k in ("fake", "spurious", "counterfeit", "online pharmacy", "medicine scam")):
+        out.append("scam")
+    if "drink_drive" in out and "road" not in out:
+        out.append("road")
+    if "road_rage" in out and "road" not in out:
+        out.append("road")
+    if "digital_arrest" in out:
+        out += [x for x in ("scam", "financial", "channel_call") if x not in out]
+    if "blackmail" in out and "scam" not in out:
+        out.append("scam")
+    if "financial" in out and "scam" not in out:
+        out.append("scam")
+    if "scam" in out or any(k in t for k in ("sextortion", "blackmail", "morphed", "deepfake", "grooming")):
+        if any(k in t for k in TOPICS["teen"]):
+            out.append("teen_scam")
+            if "scam" not in out:
+                out.append("scam")
+    return out
 
 
 def relevant(text, keywords, require=()):
-    """Keep an item if it has a safety word, and (for wide-area feeds) also names the place."""
+    """Keep an item if it belongs to a topic, and (for wide-area feeds) also names the place."""
     t = text.lower()
-    return any(k in t for k in keywords) and (not require or any(r in t for r in require))
+    return bool(topics_of(text, keywords)) and (not require or any(r in t for r in require))
 
 
 def rss_date(s):
@@ -259,7 +398,8 @@ def local_news(place, cfg):
             link = (it.findtext("link") or "").strip()
             if link and relevant(f"{title} {desc}", cfg.get("news_keywords", DEFAULT_KEYWORDS), cfg.get("news_require", ())):
                 new.append({"title": title, "url": link, "domain": source, "date": rss_date(it.findtext("pubDate")),
-                            "query": "feed"})
+                            "query": "feed", "topics": (tp := topics_of(f"{title} {desc}", cfg.get("news_keywords"))),
+                            "domains": __import__("safety.domains", fromlist=["domains_of"]).domains_of(f"{title} {desc}", tp)})
                 n += 1
         log.append(f"{source}: {n} relevant")
     return {"added": add_articles(place, new, log), "log": log}
