@@ -286,6 +286,15 @@ TOPICS = {
                     "alcometer", "blood alcohol", "bac ", "drunk motorist", "drunk biker", "drunk car", "drunk autorickshaw", "drunk cab",
                     "drunk bus driver", "drunk truck", "tipsy", "inebriated", "liquor and driving", "mv act 185", "section 185", "licence suspended",
                     "license suspended", "driving licence cancelled", "new year drive", "drunk tourist", "drunk rider"],
+    "narcotics": ["narcotic", "ndps", "ganja", "cannabis", "marijuana", "charas", "hashish", "heroin", "cocaine", "mdma", "ecstasy", "lsd",
+                  "methamphetamine", "meth ", "mephedrone", "md drug", "mephedrone", "brown sugar", "opium", "poppy husk", "afeem", "smack",
+                  "synthetic drug", "party drug", "designer drug", "drug peddler", "drug peddling", "drug trafficking", "drug smuggling",
+                  "drug cartel", "drug racket", "drug haul", "drug seized", "drugs seized", "drug bust", "drug raid", "drugs worth", "drug gang",
+                  "drug lab", "drug factory", "rave party", "drug party", "drugs in", "drug abuse", "drug addict", "drug addiction", "drug overdose",
+                  "overdose", "de-addiction", "deaddiction", "rehab centre", "rehabilitation centre", "spiked drink", "drink spiked", "drugged drink",
+                  "date rape drug", "drug-laced", "laced with", "tramadol", "codeine", "cough syrup abuse", "inhalant", "nitrazepam",
+                  "anti-narcotics", "narcotics control bureau", "ncb ", "excise raid", "illicit liquor", "hooch", "spurious liquor", "country liquor",
+                  "liquor tragedy", "hooch tragedy", "tobacco", "gutka", "vape", "e-cigarette", "hookah", "pan masala"],
     "road_rage": ["road rage", "roadrage", "fight over parking", "brawl on road", "abused driver", "thrashed driver", "thrashed biker",
                   "heated argument", "heated exchange", "dispute over overtaking", "overtaking", "honking", "blocked the road", "assaulted motorist",
                   "motorist attacked", "driver attacked", "biker attacked", "mowed down after", "argument over", "slapped driver", "dragged driver",
@@ -347,6 +356,8 @@ def topics_of(text, keywords=None):
         out.append("medicine")
     if "medicine" in out and "scam" not in out and any(k in t for k in ("fake", "spurious", "counterfeit", "online pharmacy", "medicine scam")):
         out.append("scam")
+    if "narcotics" in out and "scam" in out and not any(k in t for k in ("fake", "fraud", "cheat")):
+        out.remove("scam")
     if "drink_drive" in out and "road" not in out:
         out.append("road")
     if "road_rage" in out and "road" not in out:

@@ -29,14 +29,14 @@ DOMAINS = {
 TAG_DOMAIN = {
     "scam": "D17", "financial": "D17", "digital_arrest": "D17", "cyber": "D18", "blackmail": "D18",
     "road": "D01", "vehicle": "D01", "road_rage": "D01", "drink_drive": "D01",
-    "fire": "D04", "electric": "D05", "water": "D06", "food": "D07", "medicine": "D09", "medical_error": "D10", "heart": "D12",
+    "narcotics": "D15", "fire": "D04", "electric": "D05", "water": "D06", "food": "D07", "medicine": "D09", "medical_error": "D10", "heart": "D12",
 }
 # words that refine the coarse tags ('people', 'mobile') or add a domain the tags cannot express. First match wins per rule.
 WORD_DOMAIN = [
     ("D28", ["landslide", "flood", "cyclone", "earthquake", "heatwave", "heat wave", "cold wave", "lightning", "cloudburst"]),
     ("D27", ["stampede", "crowd crush", "crowd surge"]),
     ("D23", ["molest", "rape", "sexual", "harass", "eve-teas", "stalk", "dowry", "domestic violence", "acid attack"]),
-    ("D15", ["drug", "narcotic", "ganja", "mdma", "overdose", "spiked drink", "liquor", "illicit liquor", "hooch"]),
+    ("D15", ["spiked drink", "illicit liquor", "hooch", "alcohol", "liquor"]),
     ("D22", ["theft", "stolen", "robs", "robbed", "robber", "snatch", "assault", "attack", "murder", "shot dead", "stabbed", "kidnap", "mob ", "killing", "beaten to death", "hacked to death"]),
     ("D24", ["trafficking", "bonded labour", "child labour", "begging ring"]),
     ("D25", ["communal", "caste", "lynch", "hate speech", "radicalis"]),
