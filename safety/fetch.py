@@ -73,16 +73,30 @@ def wikivoyage(place, cfg):
 
 # ---------- NDMA SACHET alerts ----------
 
-def sachet(place, cfg):
-    root = ET.fromstring(get("https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml"))
+def sachet_items():
+    """All current NDMA SACHET alerts as {title, link, date}. The feed is RSS when it works and a plain HTML list
+    (as since Dec 2026) otherwise; both are read, and an empty or unreadable feed raises so the failure is visible."""
+    raw = get("https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml")
     items = []
-    for it in root.iter("item"):
-        title = (it.findtext("title") or "").strip()
-        desc = (it.findtext("description") or "").strip()
-        text = f"{title} {desc}".lower()
-        if any(k in text for k in cfg["alert_keywords"]):
-            items.append({"title": title, "description": html.unescape(re.sub(r"<[^>]+>", "", desc))[:400],
+    if raw.lstrip().startswith("<?xml") or "<rss" in raw[:500]:
+        for it in ET.fromstring(raw.lstrip()).iter("item"):
+            items.append({"title": (it.findtext("title") or "").strip(), "description": (it.findtext("description") or "").strip(),
                           "link": it.findtext("link"), "date": it.findtext("pubDate")})
+    else:   # HTML: <dd><a href=CAP file>headline</a></dd><dt><span class="comments">date</span></dt>
+        for m in re.finditer(r'<dd>\s*<a href="([^"]+)">(.*?)</a>\s*</dd>\s*<dt>.*?<span class="comments">(.*?)</span>', raw, re.S):
+            items.append({"title": html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip(), "description": "", "link": m.group(1), "date": m.group(3).strip()})
+    if not items:
+        raise RuntimeError("SACHET feed returned no alerts (format changed?)")
+    return items
+
+
+def sachet(place, cfg):
+    items = []
+    for it in sachet_items():
+        text = f"{it['title']} {it['description']}".lower()
+        if any(k in text for k in cfg["alert_keywords"]):
+            items.append({"title": it["title"], "description": html.unescape(re.sub(r"<[^>]+>", "", it["description"]))[:400],
+                          "link": it["link"], "date": it["date"]})
     return save(place, "alerts", items[:20])
 
 
@@ -295,6 +309,13 @@ TOPICS = {
                   "date rape drug", "drug-laced", "laced with", "tramadol", "codeine", "cough syrup abuse", "inhalant", "nitrazepam",
                   "anti-narcotics", "narcotics control bureau", "ncb ", "excise raid", "illicit liquor", "hooch", "spurious liquor", "country liquor",
                   "liquor tragedy", "hooch tragedy", "tobacco", "gutka", "vape", "e-cigarette", "hookah", "pan masala"],
+    "occupational": ["factory accident", "factory blast", "factory fire", "boiler blast", "boiler explosion", "industrial accident", "workplace accident",
+                     "workers died", "worker died", "worker killed", "labourer died", "labourer killed", "labourers died", "labourers killed",
+                     "construction worker", "construction site", "mine accident", "mine collapse", "mining accident", "coal mine", "quarry accident",
+                     "manhole", "sewer", "septic tank", "sewage tank", "sanitation worker", "borewell", "tube well", "chemical plant", "chemical leak",
+                     "gas leak", "toxic gas", "asphyxia", "scaffold", "fell from height", "crane collapse", "tractor overturn", "thresher", "harvester",
+                     "pesticide spraying", "farm accident", "farmer died", "agricultural accident", "silo", "firecracker factory", "cracker unit",
+                     "pharma unit blast", "reactor blast", "ammonia leak", "dgfasli", "factories act", "labour department", "occupational"],
     "road_rage": ["road rage", "roadrage", "fight over parking", "brawl on road", "abused driver", "thrashed driver", "thrashed biker",
                   "heated argument", "heated exchange", "dispute over overtaking", "overtaking", "honking", "blocked the road", "assaulted motorist",
                   "motorist attacked", "driver attacked", "biker attacked", "mowed down after", "argument over", "slapped driver", "dragged driver",

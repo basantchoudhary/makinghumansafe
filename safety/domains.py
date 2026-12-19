@@ -23,13 +23,14 @@ DOMAINS = {
     "D27": "Crowd and event", "D28": "Natural hazards", "D29": "Environmental", "D30": "Building and structure",
     "D31": "Consumer products", "D32": "Animals and pests", "D33": "Adventure and sports", "D34": "Food security and nutrition",
     "D35": "Housing and shelter", "D36": "Disaster relief and recovery", "D37": "Falls, poisoning and everyday injury",
+    "D38": "Occupational, industrial and agricultural safety", "D39": "Organisational cyber security",
 }
 
 # topic tag -> domain (tags that already mean one domain)
 TAG_DOMAIN = {
     "scam": "D17", "financial": "D17", "digital_arrest": "D17", "cyber": "D18", "blackmail": "D18",
     "road": "D01", "vehicle": "D01", "road_rage": "D01", "drink_drive": "D01",
-    "narcotics": "D15", "fire": "D04", "electric": "D05", "water": "D06", "food": "D07", "medicine": "D09", "medical_error": "D10", "heart": "D12",
+    "narcotics": "D15", "occupational": "D38", "fire": "D04", "electric": "D05", "water": "D06", "food": "D07", "medicine": "D09", "medical_error": "D10", "heart": "D12",
 }
 # words that refine the coarse tags ('people', 'mobile') or add a domain the tags cannot express. First match wins per rule.
 WORD_DOMAIN = [
@@ -51,6 +52,10 @@ WORD_DOMAIN = [
     ("D21", ["custodial", "police brutality", "wrongful arrest", "illegal detention", "eviction", "demolition"]),
     ("D37", ["fell down", "slipped", "choked on", "poison", "scald", "burn injur", "fall from"]),
     ("D29", ["air pollution", "aqi", "toxic", "chemical leak", "gas leak", "noise pollution", "radiation"]),
+    ("D39", ["ransomware", "data breach", "data leak", "server hacked", "servers hacked", "cyber attack on", "cyberattack on", "ddos",
+             "critical infrastructure", "power grid hack", "systems hacked", "systems down after", "hospital systems", "bank servers"]),
+    ("D38", ["factory", "boiler", "mine ", "mining", "manhole", "sewer", "septic tank", "borewell", "scaffold", "labourer", "construction worker",
+             "tractor", "thresher", "pesticide spray", "workplace"]),
     ("D08", ["contaminated water", "dirty water", "sewage", "cholera", "typhoid", "water-borne", "waterborne", "tanker water"]),
 ]
 
